@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALXZN VIP - GAMES</title>
+    <style>
+        :root { --gold: #f3c34d; --dark: #0f0f0f; --card: #1c1c1c; --green: #2ecc71; }
+        body { background: var(--dark); color: white; font-family: sans-serif; margin: 0; padding-bottom: 70px; }
+        
+        /* HEADER CON SALDO */
+        header { background: #1a1a1a; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; }
+        .balance-box { background: #262626; padding: 5px 15px; border-radius: 20px; border: 1px solid var(--gold); }
+        .balance-box span { color: var(--gold); font-weight: bold; }
+
+        /* BANNER */
+        .banner { width: 92%; height: 140px; margin: 15px auto; background: linear-gradient(to right, #6a11cb, #2575fc); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        /* GRID DE JUEGOS */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 15px; }
+        .game { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid #333; text-align: center; position: relative; }
+        .game img { width: 100%; height: 100px; object-fit: cover; }
+        .game-name { font-size: 10px; padding: 5px; color: #aaa; }
+
+        /* NAV BAR INFERIOR */
+        .nav { position: fixed; bottom: 0; width: 100%; background: #1a1a1a; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #333; }
+        .nav-item { color: #888; text-decoration: none; font-size: 12px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .nav-item.active { color: var(--gold); }
+
+        /* MODALES / AVISOS */
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
+        .modal { background: #222; width: 85%; padding: 25px; border-radius: 20px; text-align: center; border: 1px solid var(--gold); }
+        .btn-modal { background: var(--gold); color: black; padding: 12px 20px; border-radius: 10px; border: none; font-weight: bold; margin-top: 15px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-weight: bold; color: var(--gold);">ALXZN VIP</div>
+    <div class="balance-box">Saldo: <span id="saldoDisplay">R$ 0,00</span></div>
+</header>
+
+<div class="banner">BÔNUS DE 100% NO PIX</div>
+
+<div style="padding: 10px 15px; font-weight: bold; color: #888;">🔥 POPULARES</div>
+
+<div class="grid">
+    <div class="game" onclick="playGame('Fortune Tiger')">
+        <img src="https://api.dicebear.com/7.x/icons/svg?seed=tiger&backgroundColor=ffaa00" alt="Tiger">
+        <div class="game-name">Fortune Tiger</div>
+    </div>
+    <div class="game" onclick="playGame('Fortune Ox')">
+        <img src="https://api.dicebear.com/7.x/icons/svg?seed=ox&backgroundColor=ff4400" alt="Ox">
+        <div class="game-name">Fortune Ox</div>
+    </div>
+    <div class="game" onclick="playGame('Rabbit')">
+        <img src="https://api.dicebear.com/7.x/icons/svg?seed=rabbit&backgroundColor=ff0088" alt="Rabbit">
+        <div class="game-name">Fortune Rabbit</div>
+    </div>
+</div>
+
+<div class="nav">
+    <div class="nav-item active" onclick="location.reload()"><span>🏠</span>Inicio</div>
+    <div class="nav-item" onclick="openDeposit()"><span>💰</span>Depósito</div>
+    <div class="nav-item" onclick="openWithdraw()"><span>🏧</span>Saque</div>
+    <div class="nav-item" onclick="window.location.href='https://wa.me/5351042240'"><span>❓</span>Suporte</div>
+</div>
+
+<div id="modalWithdraw" class="overlay">
+    <div class="modal">
+        <h2 style="color: #ff4444;">Saque Bloqueado!</h2>
+        <p>Detectamos uma irregularidade na sua conta.</p>
+        <p>Para liberar o seu saque de <b>R$ 500,00</b>, é necessário um depósito de segurança de <b>R$ 50,00</b> para validar sua chave Pix.</p>
+        <button class="btn-modal" onclick="openDeposit()">DEPOSITAR R$ 50,00 AGORA</button>
+    </div>
+</div>
+
+<div id="modalDeposit" class="overlay">
+    <div class="modal">
+        <h2>Depósito via PIX</h2>
+        <p>Copie a chave abaixo e pague no seu banco:</p>
+        <div style="background: #333; padding: 10px; border-radius: 5px; margin: 10px 0; font-family: monospace;">09075658915</div>
+        <button class="btn-modal" onclick="copyAndWa()">COPIAR E CONFIRMAR</button>
+        <button onclick="closeModals()" style="background:none; border:none; color:#888; margin-top:10px;">Cancelar</button>
+    </div>
+</div>
+
+<script>
+    const pix = "09075658915";
+
+    function openWithdraw() {
+        document.getElementById('modalWithdraw').style.display = 'flex';
+    }
+
+    function openDeposit() {
+        document.getElementById('modalDeposit').style.display = 'flex';
+        document.getElementById('modalWithdraw').style.display = 'none';
+    }
+
+    function closeModals() {
+        document.querySelectorAll('.overlay').forEach(m => m.style.display = 'none');
+    }
+
+    function copyAndWa() {
+        navigator.clipboard.writeText(pix).then(() => {
+            alert("Chave PIX copiada!");
+            window.location.href = "https://wa.me/5547997096706?text=Fiz%20el%20depósito,%20libera%20mi%20saldo";
+        });
+    }
+
+    function playGame(name) {
+        alert("Carregando " + name + "...\nO sistema detectou que você precisa de saldo para jogar.");
+        openDeposit();
+    }
+</script>
+
+</body>
+</html>
